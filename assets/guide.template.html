@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{LESSON_TITLE}} · 手绘学习指南</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- 手绘抖动滤镜：给边框加手绘感（注意：不要单独套在 0 高度水平 <line> 上） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/>
+  </filter>
+</svg>
+
+<div id="topbar"><div id="topbar-fill"></div></div>
+
+<aside id="sidebar">
+  <p class="brand">✍ {{LESSON_SHORT_TITLE}}<small>{{CHAPTER_SUBTITLE}}</small></p>
+  <div class="meter">掌握度 <b id="meter-pct">0%</b></div>
+  <div class="small gray" id="meter-detail"></div>
+  <nav></nav>
+  <div class="side-tools">
+    <button class="btn" id="fontToggle">代码字体</button>
+    <button class="btn" id="resetBtn">清空学习进度</button>
+  </div>
+</aside>
+
+<div id="font-warn">⚠ 没加载到「Aa漫语手写体」。请确认它已安装，或者 <code>guide/fonts/</code> 目录里有 AaManYuShouXieTi-2.ttf。</div>
+
+<main>
+
+<!-- ===================== 第 0 站：开始之前 ===================== -->
+<section class="chapter" id="ch0" data-title="0 · 开始之前">
+  <span class="chapter-tag">第 0 站</span>
+  <h1>{{LESSON_TITLE}}<br><span class="gray" style="font-size:30px">—— 从零开始，一步一步吃透这一节</span></h1>
+  <p class="lead">这份指南只讲你现在学到的内容：<span class="hl">「{{LESSON_TITLE}}」这一节</span>。后面还没学的内容先锁进箱子，一个字都不提前剧透，等你看完对应视频再拆。</p>
+
+  <div class="sticky">
+    <div class="sticky-title">📌 这份指南配套的材料 / 项目</div>
+    <p>文件夹：<code class="i">{{PROJECT_REL_PATH}}</code></p>
+    <p>{{PROJECT_FILES_SUMMARY}}</p>
+  </div>
+
+  <h3>学习路线图</h3>
+  <div class="roadmap">
+    <span class="stop">0 开始</span><span class="go">→</span>
+    <span class="stop key">1 为什么需要它</span><span class="go">→</span>
+    <span class="stop">2~N 核心拆解与演示</span><span class="go">→</span>
+    <span class="stop key">开口试讲</span><span class="go">→</span>
+    <span class="stop key">毕业考</span>
+  </div>
+
+  <!-- 实战编码课保留运行终端；概念提炼课可替换为「随堂参考资料精华地图 table.hand」 -->
+  <div class="cols">
+    <pre class="terminal"><span class="t-title">终端 1</span>{{CMD_TERM_1}}</pre>
+    <pre class="terminal"><span class="t-title">终端 2</span>{{CMD_TERM_2}}</pre>
+  </div>
+
+  <div class="done-wrap"><button class="btn done-btn" data-ch="ch0">✓ 这一章我吃透了</button></div>
+</section>
+
+<hr class="scribble">
+
+<!-- ===================== 第 1 站：为什么需要它 ===================== -->
+<section class="chapter" id="ch1" data-title="1 · 为什么需要它">
+  <span class="chapter-tag">第 1 站</span>
+  <h2>没有它之前，我们到底遇到了什么麻烦？</h2>
+  <p class="lead">先不甩定义和复杂代码，用一个生活场景把最核心的痛点与解法想透。</p>
+  <!-- 替换为：痛点对比卡片 + 手绘 SVG 核心原理图 + 随堂小测 -->
+  <div class="quiz" data-q="q1a" data-ans="0">
+    <div class="q-title">示例小测题目</div>
+    <ul class="opts">
+      <li>正确选项</li>
+      <li>干扰项 A</li>
+      <li>干扰项 B</li>
+    </ul>
+    <div class="q-explain">解析内容。</div>
+  </div>
+
+  <div class="talk-card quick">
+    <span class="talk-who">💬 停 10 秒 · 换你用大白话说一句</span>
+    <p class="talk-q">假如朋友问你这一节的核心是什么，别抬头看笔记，试着用 1~2 句最朴素的大白话写下来或开口说一遍：</p>
+    <textarea class="talk-input" data-talk="p1" placeholder="试着不带生僻术语，像跟朋友聊天一样说一句……"></textarea>
+    <div class="talk-foot">
+      <span class="talk-saved" data-saved="p1">✓ 草稿已自动保存</span>
+      <span class="gray small">💡 自查：遇到说不顺的英文词，试着换成日常比喻再顺一遍。</span>
+    </div>
+    <details class="reveal"><summary>听听接地气版可以怎么聊</summary><p>填写口语化参考表达。</p></details>
+  </div>
+
+  <div class="done-wrap"><button class="btn done-btn" data-ch="ch1">✓ 这一章我吃透了</button></div>
+</section>
+
+<hr class="scribble">
+
+<!-- ===================== 中间各站：按课型填充 ===================== -->
+<!--
+  课型 A（实战编码课）：前置小积木 → 项目地图 → 逐行精读源码(.code-reader) → 步进动画时序图(.seq) → 日志侦探(.logbox) → 实测动手实验室(details.reveal)
+  课型 B（概念/文档提炼课）：全局站位 → 易混概念大辨析 → 极简标本眼见为实(.code-reader) → 宏观对比时序图(.seq) → 真实情景判别场(details.reveal)
+-->
+
+<!-- ===================== 倒数第 2 站：试着讲给别人听 ===================== -->
+<section class="chapter" id="ch_talk" data-title="试着讲给别人听">
+  <span class="chapter-tag">开口试讲台</span>
+  <h2>先别急着做题：换你当一回“小老师”</h2>
+  <p class="lead">眼睛看懂了，不代表嘴上能顺顺当当地讲明白。别回头翻笔记，试着用最朴素的大白话回答下面几个常见追问——哪一句卡壳，点右下角直接跳回去补齐再回来顺一遍！</p>
+
+  <div class="talk-card">
+    <span class="talk-who">🙋 场景 1 · 朋友追问</span>
+    <p class="talk-q">“填写贴近真实聊天或面试的追问问题……”</p>
+    <textarea class="talk-input" data-talk="t1" placeholder="试着自己组织语言回答他……（自动保存）"></textarea>
+    <ul class="talk-checks">
+      <li><label><input type="checkbox" data-tchk="t1a">用生活比喻说清了核心</label></li>
+      <li><label><input type="checkbox" data-tchk="t1b">没有照背自己也含糊的黑话</label></li>
+    </ul>
+    <div class="talk-foot">
+      <span class="talk-saved" data-saved="t1">✓ 已自动保存</span>
+      <span>卡壳了？回看 <a class="jump-back" href="#ch1">第 1 站 ↩</a></span>
+    </div>
+    <details class="reveal"><summary>💡 听听老司机怎么用大白话聊</summary><p>填写口语化示范回答。</p></details>
+  </div>
+
+  <div class="sticky yellow">
+    <div class="sticky-title">🎤 终极小挑战：3 句话把今天整节课串成一个故事</div>
+    <textarea class="talk-input tall" data-talk="t_summary" placeholder="第 1 句（痛点）：……&#10;第 2 句（核心机制）：……&#10;第 3 句（怎么用/怎么配合）：……"></textarea>
+    <div class="talk-foot">
+      <span class="talk-saved" data-saved="t_summary">✓ 已自动保存</span>
+      <button class="btn" id="clearTalkBtn" type="button" style="font-size:15px">清空本页手写草稿</button>
+    </div>
+    <details class="reveal"><summary>看看 3 句话串讲参考版</summary><p>填写 3 句话串联全节的参考版。</p></details>
+  </div>
+
+  <div class="done-wrap"><button class="btn done-btn" data-ch="ch_talk">✓ 这一章我吃透了</button></div>
+</section>
+
+<hr class="scribble">
+
+<!-- ===================== 终点站：毕业考 & 清单 ===================== -->
+<section class="chapter" id="ch_final" data-title="毕业考 & 清单">
+  <span class="chapter-tag">终点站</span>
+  <h2>毕业考 &amp; 知识点清单</h2>
+  <div class="quiz final" data-q="f1" data-ans="0">
+    <div class="q-title">综合检验题 1</div>
+    <ul class="opts">
+      <li>正确选项</li>
+      <li>干扰项 A</li>
+      <li>干扰项 B</li>
+    </ul>
+    <div class="q-explain">解析。</div>
+  </div>
+
+  <h3>📋 知识点清单（每懂一个就勾一个）</h3>
+  <div class="sketch">
+    <ul class="checklist">
+      <li><label><input type="checkbox" data-k="k1">知识点 1</label></li>
+    </ul>
+  </div>
+
+  <div class="done-wrap"><button class="btn done-btn" data-ch="ch_final">✓ 这一章我吃透了</button></div>
+
+  <p id="remain"></p>
+  <div id="cert" class="sketch shadow">
+    <h2>🎓 毕业证书</h2>
+    <p class="big">恭喜你！你已经完全吃透了<br><b>「{{LESSON_TITLE}}」</b></p>
+    <p class="gray">下一步：继续看下一集视频。看完之后发给我，我们接着拆下一节。</p>
+    <span class="stamp">已掌握</span>
+  </div>
+</section>
+
+</main>
+
+<script src="assets/code-data.js"></script>
+<script src="assets/guide-data.js"></script>
+<script src="assets/engine.js"></script>
+</body>
+</html>
