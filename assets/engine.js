@@ -427,19 +427,35 @@
     chapters.forEach((c) => io.observe(c));
   }
 
-  /* ---------------- 6. 代码字体切换 & 重置 ---------------- */
-  const ft = $("#fontToggle");
-  function applyMono() {
-    document.body.classList.toggle("mono", !!st.mono);
-    if (ft) {
-      ft.textContent = st.mono ? "代码字体：等宽体（点我换回手写）" : "代码字体：手写体（点我换等宽）";
-    }
+  /* ---------------- 6. 正文字体切换 & 重置 ---------------- */
+  // 整页（标题、正文、代码、便签、草稿框、SVG 文字、按钮）统一切换
+  const FONTS = [
+    { id: "hand", name: "手写体" },
+    { id: "kai", name: "楷体" },
+    { id: "hei", name: "黑体" },
+  ];
+  let handOK = true; // 手写体是否可用（检测后更新；不可用时静默跳过，不弹提示）
+  const bft = $("#bodyFontToggle");
+  function availFonts() {
+    return FONTS.filter((f) => f.id !== "hand" || handOK);
   }
-  if (ft) {
-    ft.addEventListener("click", () => {
-      st.mono = !st.mono;
+  function curFont() {
+    const list = availFonts();
+    return list.find((f) => f.id === st.font) || list[0];
+  }
+  function applyBodyFont() {
+    const f = curFont();
+    document.body.classList.toggle("font-kai", f.id === "kai");
+    document.body.classList.toggle("font-hei", f.id === "hei");
+    if (bft) bft.textContent = `正文字体：${f.name}（点我切换）`;
+  }
+  if (bft) {
+    bft.addEventListener("click", () => {
+      const list = availFonts();
+      const i = list.indexOf(curFont());
+      st.font = list[(i + 1) % list.length].id;
       save();
-      applyMono();
+      applyBodyFont();
     });
   }
 
@@ -447,7 +463,7 @@
   if (rb) {
     rb.addEventListener("click", () => {
       if (confirm("确定清空本节的全部学习进度和手写草稿吗？")) {
-        st = { ch: {}, q: {}, k: {} };
+        st = { ch: {}, q: {}, k: {}, font: st.font };
         save();
         try {
           localStorage.removeItem(LS + "-talk");
@@ -531,16 +547,21 @@
   $$(".logbox").forEach(buildLogs);
   $$(".quiz").forEach(buildQuiz);
   initTalkDrafts();
-  applyMono();
+  applyBodyFont();
   refresh();
 
+  // 静默检测手写体：没装就自动用楷体，并从切换列表里去掉手写体（不弹任何提示）
   if (document.fonts && document.fonts.load) {
+    const noHand = () => {
+      handOK = false;
+      applyBodyFont();
+    };
     document.fonts
       .load('21px "HandFont"', "手写")
       .then((list) => {
-        if (!list.length) $("#font-warn")?.classList.add("show");
+        if (!list.length) noHand();
       })
-      .catch(() => $("#font-warn")?.classList.add("show"));
+      .catch(noHand);
   }
   if ($$(".code-reader").length > 0 && !window.SOURCE) {
     alert("没有找到 assets/code-data.js，代码点读器无法显示源码。请先运行 build_code_data.py。");

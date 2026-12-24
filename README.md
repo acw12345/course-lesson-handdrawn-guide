@@ -1,4 +1,4 @@
-﻿# course-lesson-handdrawn-guide
+# course-lesson-handdrawn-guide
 
 一个 AI Agent Skill：根据课程章节目录（截图或文字）和随堂参考文档，为**指定的单个小节**生成严格不超纲的学习材料，最终交付一份**手绘笔记本风格、可离线打开的交互式 HTML 学习指南**。
 
@@ -36,4 +36,4 @@ git clone https://github.com/<your-name>/course-lesson-handdrawn-guide.git .agen
 ## 依赖与说明
 
 - Python 3（运行 `scripts/` 下的脚本）
-- 指南使用 **AaManYuShouXieTi-2** 手写体，本仓库**不附带字体文件**，请自行下载安装；未安装时会回退到楷体（KaiTi / STKaiti）。
+- 指南使用 **AaManYuShouXieTi-2** 手写体，本仓库**不附带字体文件**，请自行下载安装；未安装时会自动回退到楷体，不会弹出任何提示。生成的指南页面左侧有「正文字体」按钮，可整页切换 手写体 / 楷体 / 黑体。

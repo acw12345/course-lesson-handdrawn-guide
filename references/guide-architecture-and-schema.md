@@ -6,7 +6,7 @@
 
 ## 1. 视觉与字体规范（与样板 100% 一致）
 
-- **主字体**：`AaManYuShouXieTi-2`（Aa 漫语手写体）。`assets/style.css` 已内置 `@font-face`，优先读本机已安装字体，回退到 `guide/fonts/AaManYuShouXieTi-2.ttf`。运行 `scripts/scaffold_guide.py` 会自动把字体复制到 `guide/fonts/`。
+- **主字体**：`AaManYuShouXieTi-2`（Aa 漫语手写体）。`assets/style.css` 已内置 `@font-face`，优先读本机已安装字体，回退到 `guide/fonts/AaManYuShouXieTi-2.ttf`。运行 `scripts/scaffold_guide.py` 会自动把字体复制到 `guide/fonts/`。全页字体统一走 CSS 变量 `--hand-font`（自定义 SVG 文字请用 `font-family: var(--hand-font)`，不要写死字体名），以便「正文字体」按钮整页切换；手写体缺失时静默回退楷体，不显示任何提示。
 - **内置手绘要素**（`assets/style.css` 与 `assets/engine.js` 已原生提供，无需在 HTML 里重复手写）：
   - 网格笔记本纸背景（`--paper: #fbf8ef`）与 SVG `#rough` 抖动滤镜
   - 胶带便利贴 `.sticky`（`.pink` / `.sky` / `.mint` / `.yellow`）与手绘框 `.sketch`
@@ -14,7 +14,7 @@
   - 参考资料来源小标签 `.src-bar` > `.src-pill`（`.anth` / `.spec` / `.ms` / `.mf` / `.cl`）与锁箱胶囊 `.lock-box` > `.lock-tag`
   - 开口试讲卡 `.talk-card`（沿途轻停顿变体 `.talk-card.quick`）、横线手写草稿框 `textarea.talk-input[data-talk]`、自查勾 `.talk-checks`、`[data-saved]` 自动保存提示、`.jump-back` 回跳链接
   - 暗色终端卡 `.terminal`、协议报文解剖 `.msg > .row`、逐行点读器 `.code-reader`、动画时序图 `.seq`、日志侦探 `.logbox`、随堂小测 `.quiz`
-  - 左侧固定目录与掌握度进度条 + 「代码字体切换」+ 「清空学习进度」
+  - 左侧固定目录与掌握度进度条 + 「正文字体切换」（手写体 / 楷体 / 黑体，整页含代码区统一生效）+ 「清空学习进度」
 
 ---
 
