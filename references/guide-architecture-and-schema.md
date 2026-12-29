@@ -9,12 +9,12 @@
 - **主字体**：`AaManYuShouXieTi-2`（Aa 漫语手写体）。`assets/style.css` 已内置 `@font-face`，优先读本机已安装字体，回退到 `guide/fonts/AaManYuShouXieTi-2.ttf`。运行 `scripts/scaffold_guide.py` 会自动把字体复制到 `guide/fonts/`。全页字体统一走 CSS 变量 `--hand-font`（自定义 SVG 文字请用 `font-family: var(--hand-font)`，不要写死字体名），以便「正文字体」按钮整页切换；手写体缺失时静默回退楷体，不显示任何提示。
 - **内置手绘要素**（`assets/style.css` 与 `assets/engine.js` 已原生提供，无需在 HTML 里重复手写）：
   - 网格笔记本纸背景（`--paper: #fbf8ef`）与 SVG `#rough` 抖动滤镜
-  - 胶带便利贴 `.sticky`（`.pink` / `.sky` / `.mint` / `.yellow`）与手绘框 `.sketch`
+  - 胶带便利贴 `.sticky`（`.pink` / `.sky` / `.mint` / `.yellow`）、手绘框 `.sketch` 与手绘配图框 `figure.diagram` + `figcaption`
   - 荧光笔 `.hl` / `.hl-pink` / `.hl-blue` 与红波浪线 `.wavy`
   - 参考资料来源小标签 `.src-bar` > `.src-pill`（`.anth` / `.spec` / `.ms` / `.mf` / `.cl`）与锁箱胶囊 `.lock-box` > `.lock-tag`
-  - 开口试讲卡 `.talk-card`（沿途轻停顿变体 `.talk-card.quick`）、横线手写草稿框 `textarea.talk-input[data-talk]`、自查勾 `.talk-checks`、`[data-saved]` 自动保存提示、`.jump-back` 回跳链接
-  - 暗色终端卡 `.terminal`、协议报文解剖 `.msg > .row`、逐行点读器 `.code-reader`、动画时序图 `.seq`、日志侦探 `.logbox`、随堂小测 `.quiz`
-  - 左侧固定目录与掌握度进度条 + 「正文字体切换」（手写体 / 楷体 / 黑体，整页含代码区统一生效）+ 「清空学习进度」
+  - 开口试讲卡 `.talk-card`（沿途轻停顿变体 `.talk-card.quick`）、横线手写草稿框 `textarea.talk-input[data-talk]`、自查勾 `.talk-checks`、`[data-saved]` 自动保存提示、`.jump-back` 回跳链接（**纯自由练习，不计入掌握度**）
+  - 暗色终端卡 `.terminal`、协议报文解剖 `.msg > .row`、多语言逐行点读器 `.code-reader`（自动识别 `.py`/`.md`/`.json`/`.yaml`/`.xml`/`.sh`/`.txt` 或显式 `data-lang`）、动画时序图 `.seq`、日志侦探 `.logbox`、随堂小测 `.quiz`
+  - 左侧固定目录与加权掌握度进度条（**章节 40% + 小测 50% + 精选核心清单 10%**）+ 「正文字体切换」（手写体 / 楷体 / 黑体，整页含代码区统一生效）+ 「清空学习进度」
 
 ---
 
@@ -32,8 +32,8 @@
 | 第 8 站 | 跟着流程走 | 2~3 张 `.seq` 动画时序图（正常流 + 慢/复杂流 + 异常/取消流）+ 1 道 `.quiz` + 1 张轻停顿卡 |
 | 第 9 站 | Log 怎么打 | 黄金埋点表 + `.logbox` 日志侦探（**必须用真实终端日志**）+ 1 道 `.quiz` |
 | 第 10 站 | 动手实验室 | 6~9 个“先猜 → 再改 → 对照 `details.reveal`”实验（**所有报错必须先实测**） |
-| 倒数第 2 站 | 试着讲给别人听 | 3~4 张 `.talk-card` 真实追问试讲卡（含自动保存草稿、自查勾、口语参考、回看锚点）+ 「3 句话串讲全节」便签 |
-| 终点站 | 毕业考 & 清单 | 8~10 道 `.quiz.final` + 16~24 条 `ul.checklist` + `#cert` 毕业证书 |
+| 倒数第 2 站 | 试着讲给别人听 | 3~4 张 `.talk-card` 真实追问试讲卡（纯自由练习不绑进度，含自动保存草稿、自查勾、口语参考、回看锚点）+ 「3 句话串讲全节」便签 |
+| 终点站 | 毕业考 & 核心清单 | 6~8 道 `.quiz.final`（终点站题数 ≤ 总题数 50%）+ **4~6 条**精选 `ul.checklist`（占掌握度 10%）+ `#cert` 毕业证书 |
 
 ### 2.2 概念入门 / 多文档精华提炼课结构（约 8~9 站）
 
@@ -45,8 +45,10 @@
 | 第 4 站 | 揭开面纱（眼见为实） | 最朴素物理形态鸟瞰 + 极简 10~20 行静态标本 `.code-reader`（不超纲展开语法规范）+ 超越旧方案的核心优势 + `.quiz` |
 | 第 5 站 | 宏观走一遍流程 | 2 张对比 `.seq` 步进动画（命中 vs 未命中 / 正向 vs 反向）+ `.quiz` + 轻停顿卡 |
 | 第 6 站 | 实战判别场 | 常见类型/来源 + 6 道真实情景互动判别卡（`details.reveal` 先猜再揭晓）+ 安全/工程意识便签 + `.quiz` |
-| 第 7 站 | 试着讲给别人听 | 4 张模拟对话试讲卡 `.talk-card`（自动保存草稿 + 自查勾 + 口语示范 + 回看跳转）+ 3 句话串讲总复述 |
-| 第 8 站 | 毕业考 & 清单 | 8 道 `.quiz.final` + 16~18 条 `ul.checklist` + `#cert` 毕业证书 |
+| 第 7 站 | 试着讲给别人听 | 4 张模拟对话试讲卡 `.talk-card`（纯自由练习不绑进度，含自动保存草稿 + 自查勾 + 口语示范 + 回看跳转）+ 3 句话串讲总复述 |
+| 第 8 站 | 毕业考 & 核心清单 | 6~8 道 `.quiz.final`（终点站题数 ≤ 总题数 50%）+ **4~6 条**精选 `ul.checklist`（占掌握度 10%）+ `#cert` 毕业证书 |
+
+> **掌握度加权设计原则**：`engine.js` 按 **章节打卡 40% + 全部小测 50% + 精选核心清单 10%** 计算掌握度（缺省模块自动归一化，未全部完成前最高封顶 99%）。请把基础检验题尽量分散在前面各站，使读者刚踏入终点站时进度已自然达到 **70%~75%**，而不是被最后一页吞掉一半以上。
 
 ---
 
@@ -54,10 +56,11 @@
 
 ### 3.1 核心交互组件标记
 
-- **代码点读器**：
+- **代码点读器**（自动按 `data-label` 后缀识别语言；也可显式加 `data-lang="py|md|json|yaml|xml|sh|text"`）：
   ```html
-  <div class="code-reader" data-file="server" data-label="server.py" data-from="10" data-to="20" data-notes="s_import"></div>
+  <div class="code-reader" data-file="skill" data-label="SKILL.md" data-from="1" data-to="20" data-notes="s_head"></div>
   ```
+- **手绘配图框**：`<figure class="diagram"><svg ...>...</svg><figcaption>图注说明</figcaption></figure>`（`style.css` 已内置边框、圆角与居中图注样式）。
 - **动画时序图**：`<div class="seq" data-seq="fast"></div>`
 - **日志侦探**：`<div class="logbox" data-logs="server"></div>`（概念课无真实日志时省略）
 - **小测验**：`data-q` 全页唯一，`data-ans` 为 0-based 正确索引。
@@ -108,13 +111,15 @@ window.GUIDE_DATA = {
 
 ---
 
-## 4. 必须遵守的四大技术与体验避坑
+## 4. 必须遵守的五大技术与体验避坑
 
 1. **❌ 严禁将水平 `<line y1==y2>` 单独包在 `filter="url(#rough)"` 里**
    - 水平线高度为 `0`，Chromium 的 `objectBoundingBox` 会把它裁成 `0px` 导致彻底消失。自定义 SVG 箭头统一改用微弧 `<path d="M x1,y Q mid,y±2.5 x2,y" stroke-linecap="round"/>`（不单独套 `#rough`）。
-2. **❌ 手写体较宽，SVG 方框必须多留 25%~35% 余量**
-   - 时序图角色名（`seqActors`）控制在 7~8 个汉字以内，确保 `190px` 角色框内绝不溢边。
-3. **❌ 严禁在 HTML 里用 `fetch()` 动态读本地源码**
+2. **❌ 严禁在 `ul.checklist label` 或 `.talk-checks label` 上使用 `flex` 布局**
+   - 一旦 `<label>` 里混排文本与多个 `<code class="i">`，`flex` 会把每个片段拆成并排列并压成单字竖条。始终使用 `assets/style.css` 内置的 `block/inline-block + absolute checkbox` 样式，且精选清单严格控制在 **4~6 条**。
+3. **❌ 手写体较宽，SVG 方框必须多留 25%~35% 余量**
+   - 时序图角色名（`seqActors`）控制在 7~8 个汉字以内，确保 `190px` 角色框内绝不溢边；自定义 SVG 中文字请用 `font-family: var(--hand-font)`。
+4. **❌ 严禁在 HTML 里用 `fetch()` 动态读本地源码**
    - 双击 `file://` 打开会被 CORS 拦截；一律通过 `build_code_data.py` 打包为 `assets/code-data.js` 引入。
-4. **✅ 增量迭代用户正在看的指南时，必须保留已有进度 ID**
+5. **✅ 增量迭代用户正在看的指南时，必须保留已有进度 ID**
    - 当用户要求往已生成的指南里增补章节或卡片时，保持原有 `storageKey`、既有章节 `id`（`ch0..chN`）、既有 `data-q` 与 `data-k` 不变，让用户直接按 `F5` 刷新即可保留全部已答进度！

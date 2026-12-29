@@ -41,18 +41,33 @@
     refresh();
   }
 
-  /* ---------------- Python / 通用脚本简易高亮 ---------------- */
+  /* ---------------- 多语言轻量语法高亮（py / md / json / yaml / xml / sh / text） ---------------- */
   const KW = new Set(
     "def async await return if elif else for in import from as class try except finally raise with yield is not None True False and or lambda continue break pass while global nonlocal match case".split(" ")
   );
   const BI = new Set(
     "print isinstance range dict list str int float bool set tuple len open input getattr setattr hasattr".split(" ")
   );
+  const SH_KW = new Set(
+    "if then else elif fi for do done while in case esac function export local return set uv python python3 pip git curl".split(" ")
+  );
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const span = (c, t) => `<span class="tk-${c}">${esc(t)}</span>`;
 
-  function hlLines(lines) {
+  function detectLang(name, explicit) {
+    if (explicit) return String(explicit).toLowerCase();
+    const s = String(name || "").toLowerCase();
+    if (s.endsWith(".md") || s.endsWith(".markdown") || s === "skill" || s.includes("skill_md")) return "md";
+    if (s.endsWith(".json") || s.endsWith(".jsonc")) return "json";
+    if (s.endsWith(".yaml") || s.endsWith(".yml")) return "yaml";
+    if (s.endsWith(".xml") || s.endsWith(".html") || s.endsWith(".svg")) return "xml";
+    if (s.endsWith(".sh") || s.endsWith(".bash") || s.endsWith(".ps1")) return "sh";
+    if (s.endsWith(".txt") || s.endsWith(".log") || s.endsWith(".env")) return "text";
+    return "py";
+  }
+
+  function hlPython(lines) {
     let triple = null;
     const out = [];
     for (const line of lines) {
@@ -138,23 +153,203 @@
     return out;
   }
 
-  /* ---------------- 加载全部源码并预高亮 ---------------- */
+  function hlYamlLine(line) {
+    if (/^\s*#/.test(line)) return span("com", line);
+    const m = /^(\s*)([\w.-]+)(\s*:)(\s*)(.*)$/.exec(line);
+    if (m) {
+      const [, ind, key, colon, sp, val] = m;
+      let vHtml = esc(val);
+      if (/^(true|false|null|~)$/i.test(val.trim())) vHtml = span("kw", val);
+      else if (/^-?\d+(\.\d+)?$/.test(val.trim())) vHtml = span("num", val);
+      else if (/^["'].*["']$/.test(val.trim())) vHtml = span("str", val);
+      else if (val.trim() === ">-" || val.trim() === "|" || val.trim() === ">") vHtml = span("dec", val);
+      return esc(ind) + span("key", key) + esc(colon + sp) + vHtml;
+    }
+    return esc(line);
+  }
+
+  function hlMarkdown(lines) {
+    let inFm = false;
+    let inFence = false;
+    const out = [];
+    for (let idx = 0; idx < lines.length; idx++) {
+      const line = lines[idx];
+      if (idx === 0 && line.trim() === "---") {
+        inFm = true;
+        out.push(span("dec", line));
+        continue;
+      }
+      if (inFm) {
+        if (line.trim() === "---") {
+          inFm = false;
+          out.push(span("dec", line));
+        } else {
+          out.push(hlYamlLine(line));
+        }
+        continue;
+      }
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        out.push(span("dec", line));
+        continue;
+      }
+      if (inFence) {
+        out.push(span("str", line));
+        continue;
+      }
+      if (/^\s*#{1,6}\s/.test(line)) {
+        out.push(span("hd", line));
+        continue;
+      }
+      if (/^\s*>\s?/.test(line)) {
+        out.push(span("com", line));
+        continue;
+      }
+      // 行内反引号、加粗与列表前缀
+      let h = esc(line);
+      h = h.replace(/^(\s*(?:[-*+]|\d+\.)\s)/, '<span class="tk-kw">$1</span>');
+      h = h.replace(/`([^`]+)`/g, '<span class="tk-str">`$1`</span>');
+      h = h.replace(/\*\*([^*]+)\*\*/g, '<span class="tk-def">**$1**</span>');
+      out.push(h);
+    }
+    return out;
+  }
+
+  function hlJson(lines) {
+    return lines.map((line) => {
+      let h = "",
+        i = 0;
+      const n = line.length;
+      while (i < n) {
+        const rest = line.slice(i);
+        let m = /^"(?:\\.|[^"\\])*"/.exec(rest);
+        if (m) {
+          const after = line.slice(i + m[0].length);
+          const cls = /^\s*:/.test(after) ? "key" : "str";
+          h += span(cls, m[0]);
+          i += m[0].length;
+          continue;
+        }
+        m = /^(?:true|false|null)\b/.exec(rest);
+        if (m) {
+          h += span("kw", m[0]);
+          i += m[0].length;
+          continue;
+        }
+        m = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(rest);
+        if (m) {
+          h += span("num", m[0]);
+          i += m[0].length;
+          continue;
+        }
+        h += esc(line[i]);
+        i++;
+      }
+      return h;
+    });
+  }
+
+  function hlXml(lines) {
+    return lines.map((line) => {
+      let h = "",
+        i = 0;
+      const n = line.length;
+      while (i < n) {
+        const rest = line.slice(i);
+        if (rest.startsWith("<!--")) {
+          const e = rest.indexOf("-->");
+          const chunk = e >= 0 ? rest.slice(0, e + 3) : rest;
+          h += span("com", chunk);
+          i += chunk.length;
+          continue;
+        }
+        const m = /^<\/?[A-Za-z_][\w:.-]*|\/?>/.exec(rest);
+        if (m) {
+          h += span("tag", m[0]);
+          i += m[0].length;
+          continue;
+        }
+        const s = /^"(?:\\.|[^"\\])*"|^'(?:\\.|[^'\\])*'/.exec(rest);
+        if (s) {
+          h += span("str", s[0]);
+          i += s[0].length;
+          continue;
+        }
+        h += esc(line[i]);
+        i++;
+      }
+      return h;
+    });
+  }
+
+  function hlShell(lines) {
+    return lines.map((line) => {
+      let h = "",
+        i = 0;
+      const n = line.length;
+      while (i < n) {
+        const ch = line[i];
+        const rest = line.slice(i);
+        if (ch === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
+          h += span("com", rest);
+          break;
+        }
+        let m = /^"(?:\\.|[^"\\])*"|^'[^']*'/.exec(rest);
+        if (m) {
+          h += span("str", m[0]);
+          i += m[0].length;
+          continue;
+        }
+        m = /^--?[A-Za-z0-9_-]+/.exec(rest);
+        if (m && (i === 0 || /\s/.test(line[i - 1]))) {
+          h += span("dec", m[0]);
+          i += m[0].length;
+          continue;
+        }
+        m = /^[A-Za-z_][\w-]*/.exec(rest);
+        if (m) {
+          h += SH_KW.has(m[0]) ? span("kw", m[0]) : esc(m[0]);
+          i += m[0].length;
+          continue;
+        }
+        h += esc(ch);
+        i++;
+      }
+      return h;
+    });
+  }
+
+  function hlLines(lines, lang = "py") {
+    if (lang === "md" || lang === "markdown") return hlMarkdown(lines);
+    if (lang === "json") return hlJson(lines);
+    if (lang === "yaml" || lang === "yml") return lines.map(hlYamlLine);
+    if (lang === "xml" || lang === "html") return hlXml(lines);
+    if (lang === "sh" || lang === "bash" || lang === "ps1") return hlShell(lines);
+    if (lang === "text" || lang === "txt") return lines.map(esc);
+    return hlPython(lines);
+  }
+
+  /* ---------------- 加载全部源码 ---------------- */
   const SRC = {};
-  const HL = {};
+  const HL_CACHE = {};
   Object.entries(window.SOURCE || {}).forEach(([k, text]) => {
-    const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
-    SRC[k] = lines;
-    HL[k] = hlLines(lines);
+    SRC[k] = String(text || "").replace(/\r\n/g, "\n").split("\n");
   });
+  function getHighlighted(fileKey, lang) {
+    const ck = `${fileKey}::${lang}`;
+    if (!HL_CACHE[ck]) HL_CACHE[ck] = hlLines(SRC[fileKey] || [], lang);
+    return HL_CACHE[ck];
+  }
 
   /* ---------------- 1. 代码点读器 ---------------- */
   function buildReader(el) {
     const fileKey = el.dataset.file;
     const label = el.dataset.label || (fileKey.includes(".") ? fileKey : `${fileKey}.py`);
+    const lang = detectLang(label || fileKey, el.dataset.lang);
     const from = +el.dataset.from;
     const to = +el.dataset.to;
     const notes = (NOTES[el.dataset.notes] || []).map((n) => ({ a: n[0], b: n[1], t: n[2] }));
-    const hlArr = HL[fileKey] || [];
+    const hlArr = getHighlighted(fileKey, lang);
 
     el.innerHTML =
       `<div class="code-head"><span class="fname">📄 ${esc(label)}</span>` +
@@ -388,28 +583,47 @@
     const chDone = chapters.filter((c) => st.ch[c.id]).length;
     const qDone = quizzes.filter((q) => st.q[q.dataset.q]).length;
     const kDone = kcb.filter((c) => st.k[c.dataset.k]).length;
-    const total = chapters.length + quizzes.length + kcb.length;
-    const pct = total ? Math.round(((chDone + qDone + kDone) / total) * 100) : 0;
+
+    // 掌握度按模块加权（章节 40% + 测验 50% + 精选清单 10%，无清单/无测验时自动归一化）
+    const parts = [];
+    if (chapters.length) parts.push({ w: 40, ratio: chDone / chapters.length });
+    if (quizzes.length) parts.push({ w: 50, ratio: qDone / quizzes.length });
+    if (kcb.length) parts.push({ w: 10, ratio: kDone / kcb.length });
+    const wSum = parts.reduce((acc, p) => acc + p.w, 0);
+    const all = chDone === chapters.length && qDone === quizzes.length && kDone === kcb.length;
+    let pct = 0;
+    if (wSum > 0) {
+      const raw = (parts.reduce((acc, p) => acc + p.w * p.ratio, 0) / wSum) * 100;
+      pct = all ? 100 : Math.min(99, Math.round(raw));
+    }
+
     const bar = $("#topbar-fill");
     if (bar) bar.style.width = pct + "%";
     const mp = $("#meter-pct");
     if (mp) mp.textContent = pct + "%";
     const md = $("#meter-detail");
-    if (md) md.textContent = `章节 ${chDone}/${chapters.length} · 小测 ${qDone}/${quizzes.length} · 知识点 ${kDone}/${kcb.length}`;
+    if (md) {
+      const segs = [];
+      if (chapters.length) segs.push(`章节 ${chDone}/${chapters.length}`);
+      if (quizzes.length) segs.push(`小测 ${qDone}/${quizzes.length}`);
+      if (kcb.length) segs.push(`清单 ${kDone}/${kcb.length}`);
+      md.textContent = segs.join(" · ");
+    }
     $$("#sidebar nav a").forEach((a) => a.classList.toggle("done", !!st.ch[a.dataset.ch]));
     $$(".done-btn").forEach((b) => {
       const d = !!st.ch[b.dataset.ch];
       b.classList.toggle("is-done", d);
       b.textContent = d ? "✓ 已吃透（再点一下可取消）" : "✓ 这一章我吃透了";
     });
-    const all = chDone === chapters.length && qDone === quizzes.length && kDone === kcb.length;
     const cert = $("#cert");
     if (cert) cert.classList.toggle("show", all);
     const remain = $("#remain");
     if (remain) {
-      remain.textContent = all
-        ? ""
-        : `距离毕业还差：${chapters.length - chDone} 章没打勾，${quizzes.length - qDone} 道小测没答对，${kcb.length - kDone} 个知识点没勾选。`;
+      const miss = [];
+      if (chapters.length - chDone > 0) miss.push(`${chapters.length - chDone} 章没打勾`);
+      if (quizzes.length - qDone > 0) miss.push(`${quizzes.length - qDone} 道小测没答对`);
+      if (kcb.length - kDone > 0) miss.push(`${kcb.length - kDone} 条核心清单没勾选`);
+      remain.textContent = all ? "" : `距离毕业还差：${miss.join("，")}。`;
     }
   }
 
@@ -538,8 +752,9 @@
 
   /* ---------------- 7. 初始化所有组件 ---------------- */
   $$("pre.py").forEach((p) => {
+    const lang = detectLang("", p.dataset.lang || "py");
     const lines = p.textContent.replace(/^\n/, "").replace(/\s+$/, "").split("\n");
-    p.innerHTML = hlLines(lines).join("\n");
+    p.innerHTML = hlLines(lines, lang).join("\n");
   });
 
   $$(".code-reader").forEach(buildReader);

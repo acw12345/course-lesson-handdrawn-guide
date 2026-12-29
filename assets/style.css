@@ -249,6 +249,9 @@ pre.raw::before, .terminal::before {
 .tk-dec { color: #2f66c0; }
 .tk-bi { color: #1f6aa8; }
 .tk-def { color: #a2501a; text-decoration: underline; text-decoration-color: rgba(162, 80, 26, .35); text-underline-offset: 4px; }
+.tk-key { color: #2f66c0; }
+.tk-hd { color: #a23b2a; font-weight: 700; }
+.tk-tag { color: #b0337a; }
 
 .note-panel {
   position: relative; margin: 14px 10px 0; padding: 14px 20px 10px; background: var(--sticky);
@@ -363,12 +366,18 @@ ol.steps > li::before {
 .roadmap .stop.key { background: var(--yellow); }
 .roadmap .go { color: var(--pencil); font-size: 20px; }
 
-/* 知识点清单 */
-ul.checklist { list-style: none; padding: 0; columns: 2; column-gap: 30px; }
-@media (max-width: 760px) { ul.checklist { columns: 1; } }
-ul.checklist li { break-inside: avoid; margin: 6px 0; }
-ul.checklist label { cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
-ul.checklist input { width: 20px; height: 20px; margin-top: 8px; accent-color: var(--green); flex: none; }
+/* 精选核心清单（4~6 条，单列清爽；用 block + absolute checkbox 彻底避免混排 <code> 时 flex 竖排挤断） */
+ul.checklist { list-style: none; padding: 0; margin: 4px 0; }
+ul.checklist li { padding: 8px 4px; border-bottom: 1.8px dashed #ddd4bc; }
+ul.checklist li:last-child { border-bottom: none; }
+ul.checklist label {
+  cursor: pointer; display: block; position: relative;
+  padding-left: 32px; line-height: 1.75;
+}
+ul.checklist input {
+  position: absolute; left: 0; top: 7px;
+  width: 20px; height: 20px; margin: 0; accent-color: var(--green);
+}
 
 /* 毕业证 */
 #cert { display: none; text-align: center; margin: 40px auto; padding: 30px; max-width: 720px; background: #fffdf0; }
@@ -381,6 +390,20 @@ ul.checklist input { width: 20px; height: 20px; margin-top: 8px; accent-color: v
 
 .doodle { width: 100%; height: auto; display: block; margin: 10px 0; }
 .doodle text { font-family: var(--hand-font); }
+figure.diagram {
+  position: relative; margin: 22px 0; padding: 16px 18px 12px;
+  background: #fffefa; border-radius: var(--wob3);
+}
+figure.diagram::before {
+  content: ""; position: absolute; inset: 0; border: 2.3px solid var(--ink);
+  border-radius: inherit; filter: url(#rough); pointer-events: none;
+}
+figure.diagram svg { width: 100%; height: auto; display: block; }
+figure.diagram svg text { font-family: var(--hand-font); }
+figure.diagram figcaption {
+  margin-top: 10px; padding-top: 8px; border-top: 1.8px dashed #d5ccb4;
+  font-size: 17px; color: var(--pencil); text-align: center;
+}
 .center { text-align: center; }
 .small { font-size: 17px; }
 kbd { font-family: inherit; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 6px; padding: 0 6px; background: #fff; font-size: .9em; }
@@ -439,10 +462,17 @@ textarea.talk-input:focus { border-color: var(--blue); background-color: #ffffff
 textarea.talk-input.tall { min-height: 122px; }
 .talk-checks {
   list-style: none; padding: 0; margin: 10px 0 8px;
-  display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 17px; color: #4b463c;
+  display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 17px; color: #4b463c;
 }
-.talk-checks label { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.talk-checks input { width: 17px; height: 17px; accent-color: var(--green); }
+.talk-checks li { max-width: 100%; }
+.talk-checks label {
+  cursor: pointer; display: inline-block; position: relative;
+  padding-left: 24px; line-height: 1.65;
+}
+.talk-checks input {
+  position: absolute; left: 0; top: 5px;
+  width: 17px; height: 17px; margin: 0; accent-color: var(--green);
+}
 .talk-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 8px 14px; margin-top: 8px; font-size: 16px;
